@@ -6,16 +6,24 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/services", "destination": "/services.html" },
-    { "source": "/about",    "destination": "/about.html" },
-    { "source": "/contact",  "destination": "/contact.html" }
+    { "source": "/services/panel-wiring", "destination": "/service-panel-wiring.html" },
+    { "source": "/services/panel-assembly", "destination": "/service-panel-assembly.html" },
+    { "source": "/services/busbar-assembly", "destination": "/service-busbar-assembly.html" },
+    { "source": "/services/door-cutout-glass-fitting", "destination": "/service-door-cutout.html" },
+    { "source": "/services/panel-fabrication", "destination": "/service-panel-fabrication.html" },
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/contact", "destination": "/contact.html" },
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/admin/login", "destination": "/admin/index.html" },
+    { "source": "/api/enquiries/upload", "destination": "/api/enquiries-upload.js" }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options",        "value": "SAMEORIGIN" },
-        { "key": "X-XSS-Protection",       "value": "1; mode=block" }
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" }
       ]
     }
   ]

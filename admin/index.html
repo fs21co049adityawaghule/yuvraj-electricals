@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel – Yuvraj Electricals Management Console</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="/IMAGES/LOGO/Company%20Logo.png" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+
+  <!-- ======= LOGIN SCREEN ======= -->
+  <div id="loginView" class="login-screen" hidden>
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="/IMAGES/LOGO/Company%20Logo.png" alt="Yuvraj Electricals Logo" class="login-logo" />
+        <div>
+          <h1>Yuvraj Electricals</h1>
+          <p>Admin Management Console</p>
+        </div>
+      </div>
+
+      <div id="loginError" class="alert alert-error" hidden role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginIdentifier">Username or Email</label>
+          <input type="text" id="loginIdentifier" autocomplete="username" placeholder="Enter admin username or email" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block">Sign In to Admin Panel</button>
+      </form>
+
+      <div class="login-footer">
+        <a href="/index.html">← Back to Public Website</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= ADMIN APP SHELL (Hidden until authenticated) ======= -->
+  <div id="adminShell" class="admin-shell" hidden>
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Sidebar -->
+    <aside id="adminSidebar" class="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-brand">
+        <img src="/IMAGES/LOGO/Company%20Logo.png" alt="Yuvraj Electricals Logo" class="sidebar-logo" />
+        <div>
+          <div class="sidebar-title">Yuvraj Electricals</div>
+          <div class="sidebar-sub">Admin Console</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation">
+        <button type="button" class="nav-item active" data-section="dashboard">
+          <span class="nav-ico">⊞</span><span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-section="tasks">
+          <span class="nav-ico">☑</span><span>Daily Tasks</span>
+          <span class="nav-badge" id="badgePendingTasks" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="enquiries">
+          <span class="nav-ico">✉</span><span>Enquiries</span>
+          <span class="nav-badge" id="badgeNewEnquiries" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="analysis">
+          <span class="nav-ico">📊</span><span>Service Analysis</span>
+        </button>
+        <button type="button" class="nav-item" data-section="employees">
+          <span class="nav-ico">👥</span><span>Employees</span>
+        </button>
+        <button type="button" class="nav-item" data-section="salary-slips">
+          <span class="nav-ico">📄</span><span>Salary Slips</span>
+        </button>
+        <button type="button" class="nav-item" data-section="settings">
+          <span class="nav-ico">⚙</span><span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a href="/index.html" target="_blank" rel="noopener noreferrer" class="sidebar-site-link">↗ View Public Website</a>
+        <button type="button" id="sidebarLogoutBtn" class="nav-item nav-logout">
+          <span class="nav-ico">⏻</span><span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <!-- Top Header Card (Reference Style) -->
+      <header class="topbar-card">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">☰</button>
+          <div class="topbar-shield">🛡</div>
+          <div>
+            <div class="topbar-title-row">
+              <h2 id="pageHeading">Dashboard Overview</h2>
+              <span class="status-pill-active">SYSTEM ACTIVE</span>
+            </div>
+            <p class="topbar-meta" id="topbarMeta">Yuvraj Electricals • Signed in as Admin</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="headerRefreshBtn" class="btn btn-outline btn-sm">↻ Refresh</button>
+          <button type="button" id="headerLogoutBtn" class="btn btn-outline btn-sm">🔒 Logout</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast-banner" hidden role="status" aria-live="polite"></div>
+
+      <!-- ===== 1. DASHBOARD OVERVIEW ===== -->
+      <section id="sec-dashboard" class="admin-section">
+        <div class="kpi-grid-7" id="dashboardKpiGrid">
+          <div class="kpi-card">
+            <div class="kpi-label">TOTAL ENQUIRIES</div>
+            <div class="kpi-value text-navy" id="kpiTotalEnq">0</div>
+            <div class="kpi-sub">All recorded enquiries</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">NEW ENQUIRIES</div>
+            <div class="kpi-value text-blue" id="kpiNewEnq">0</div>
+            <div class="kpi-sub">Needs initial response</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">PENDING ENQUIRIES</div>
+            <div class="kpi-value text-amber" id="kpiPendingEnq">0</div>
+            <div class="kpi-sub">Active / in progress</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">COMPLETED ENQUIRIES</div>
+            <div class="kpi-value text-green" id="kpiCompletedEnq">0</div>
+            <div class="kpi-sub">Successfully closed</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">TOTAL EMPLOYEES</div>
+            <div class="kpi-value text-navy" id="kpiTotalEmp">0</div>
+            <div class="kpi-sub" id="kpiActiveEmpSub">Active staff members</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">TODAY'S TASKS</div>
+            <div class="kpi-value text-blue" id="kpiTodayTasks">0</div>
+            <div class="kpi-sub">Scheduled for today</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">PENDING TASKS</div>
+            <div class="kpi-value text-red" id="kpiPendingTasks">0</div>
+            <div class="kpi-sub" id="kpiOverdueSub">Across all dates</div>
+          </div>
+        </div>
+
+        <div class="dashboard-two-col">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3>Recent Customer Enquiries</h3>
+              <button type="button" class="link-btn" data-jump="enquiries">View All Enquiries →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>REF</th>
+                    <th>CUSTOMER</th>
+                    <th>SERVICE</th>
+                    <th>SOURCE</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="dashRecentEnquiriesBody">
+                  <tr><td colspan="6" class="empty-cell">Loading enquiries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3>Operations Control Center</h3>
+            </div>
+            <div class="control-center-list">
+              <button type="button" class="cc-item" data-jump="enquiries">
+                <div class="cc-ico bg-blue-soft">✉</div>
+                <div class="cc-body">
+                  <strong>Customer Enquiries &amp; Files</strong>
+                  <span>Review website submissions, attachments &amp; quotes</span>
+                </div>
+                <span class="cc-pill" id="ccNewEnqPill">0 New</span>
+              </button>
+              <button type="button" class="cc-item" data-jump="tasks">
+                <div class="cc-ico bg-amber-soft">☑</div>
+                <div class="cc-body">
+                  <strong>Daily Work Tasks</strong>
+                  <span>Assign panel wiring &amp; assembly jobs to staff</span>
+                </div>
+                <span class="cc-pill" id="ccPendingTasksPill">0 Open</span>
+              </button>
+              <button type="button" class="cc-item" data-jump="analysis">
+                <div class="cc-ico bg-green-soft">📊</div>
+                <div class="cc-body">
+                  <strong>Service Requirement Analysis</strong>
+                  <span>Breakdown of requested panel services</span>
+                </div>
+              </button>
+              <button type="button" class="cc-item" data-jump="employees">
+                <div class="cc-ico bg-navy-soft">👥</div>
+                <div class="cc-body">
+                  <strong>Employees &amp; Overtime</strong>
+                  <span>Manage staff profiles, attendance &amp; OT hours</span>
+                </div>
+              </button>
+              <button type="button" class="cc-item" data-jump="salary-slips">
+                <div class="cc-ico bg-blue-soft">📄</div>
+                <div class="cc-body">
+                  <strong>PDF Salary Slips</strong>
+                  <span>Generate, preview &amp; download monthly slips</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 2. DAILY WORK TASKS ===== -->
+      <section id="sec-tasks" class="admin-section" hidden>
+        <div class="panel-card toolbar-card">
+          <div class="toolbar-top">
+            <div>
+              <h3>Daily Work Tasks</h3>
+              <p class="muted-text">Assign, schedule, and track daily shop-floor &amp; site tasks.</p>
+            </div>
+            <button type="button" id="addTaskBtn" class="btn btn-primary">+ Add New Task</button>
+          </div>
+
+          <div class="segmented-tabs" id="taskViewTabs">
+            <button type="button" class="seg-tab active" data-view="">All Tasks</button>
+            <button type="button" class="seg-tab" data-view="today">Today's Tasks</button>
+            <button type="button" class="seg-tab" data-view="upcoming">Upcoming</button>
+            <button type="button" class="seg-tab" data-view="overdue">Overdue</button>
+            <button type="button" class="seg-tab" data-view="completed">Completed</button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="date" id="taskFilterDate" aria-label="Filter by task date" />
+            <select id="taskFilterEmployee" aria-label="Filter by employee">
+              <option value="">All Employees</option>
+            </select>
+            <select id="taskFilterPriority" aria-label="Filter by priority">
+              <option value="">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="taskFilterStatus" aria-label="Filter by status">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+            <button type="button" id="taskClearFiltersBtn" class="btn btn-outline btn-sm">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>TASK</th>
+                  <th>ASSIGNED TO</th>
+                  <th>TASK DATE</th>
+                  <th>DEADLINE</th>
+                  <th>PRIORITY</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="tasksTableBody">
+                <tr><td colspan="7" class="empty-cell">Loading tasks...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 3. CUSTOMER ENQUIRIES ===== -->
+      <section id="sec-enquiries" class="admin-section" hidden>
+        <div class="panel-card toolbar-card">
+          <div class="toolbar-top">
+            <div>
+              <h3>Customer Enquiry Management</h3>
+              <p class="muted-text">Website submissions, phone/WhatsApp/email requests, attachments &amp; status tracking.</p>
+            </div>
+            <button type="button" id="addManualEnquiryBtn" class="btn btn-primary">+ Add Manual Enquiry</button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="enqFilterSearch" placeholder="Search customer, ref, phone, email..." />
+            <select id="enqFilterService" aria-label="Filter by service">
+              <option value="">All Services</option>
+            </select>
+            <select id="enqFilterSource" aria-label="Filter by communication source">
+              <option value="">All Sources</option>
+              <option value="Website">Website</option>
+              <option value="Phone">Phone</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Email">Email</option>
+            </select>
+            <select id="enqFilterStatus" aria-label="Filter by status">
+              <option value="">All Statuses</option>
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Quotation Sent">Quotation Sent</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <input type="date" id="enqFilterDate" aria-label="Filter by submission date" />
+            <button type="button" id="enqClearFiltersBtn" class="btn btn-outline btn-sm">Clear</button>
+          </div>
+        </div>
+
+        <div id="enquiriesListWrap" class="enquiries-list"></div>
+      </section>
+
+      <!-- ===== 4. SERVICE REQUIREMENT ANALYSIS ===== -->
+      <section id="sec-analysis" class="admin-section" hidden>
+        <div class="panel-card toolbar-card">
+          <div class="toolbar-top">
+            <div>
+              <h3>Service Requirement Analysis</h3>
+              <p class="muted-text">Real-time distribution of customer enquiries across electrical panel services.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid-4" style="margin-bottom:1.25rem;">
+          <div class="kpi-card">
+            <div class="kpi-label">TOTAL REQUESTS</div>
+            <div class="kpi-value text-navy" id="anaTotal">0</div>
+            <div class="kpi-sub">Across all services</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">TOP REQUESTED</div>
+            <div class="kpi-value text-blue" id="anaTopService" style="font-size:1.15rem;">—</div>
+            <div class="kpi-sub" id="anaTopCount">0 enquiries</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">PENDING REQUESTS</div>
+            <div class="kpi-value text-amber" id="anaPending">0</div>
+            <div class="kpi-sub">New / Quoted / In Progress</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">COMPLETED REQUESTS</div>
+            <div class="kpi-value text-green" id="anaCompleted">0</div>
+            <div class="kpi-sub">Fulfilled enquiries</div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:1.25rem;">
+          <div class="panel-card-head">
+            <div>
+              <h3>Service-wise Enquiry Distribution</h3>
+              <p class="muted-text" style="font-size:0.82rem;">Visual breakdown of total, pending, and completed enquiries per service</p>
+            </div>
+            <span class="badge badge-blue">Live DB Chart</span>
+          </div>
+          <div id="serviceChartContainer" class="bar-chart-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <h3>Service Breakdown Table</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SERVICE NAME</th>
+                  <th>TOTAL ENQUIRIES</th>
+                  <th>PENDING</th>
+                  <th>COMPLETED</th>
+                  <th>SHARE</th>
+                </tr>
+              </thead>
+              <tbody id="serviceAnalysisTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 5. EMPLOYEES & PROFILE ===== -->
+      <section id="sec-employees" class="admin-section" hidden>
+        <!-- Directory Subview -->
+        <div id="employeesDirectoryView">
+          <div class="panel-card toolbar-card">
+            <div class="toolbar-top">
+              <div>
+                <h3>Employee Management</h3>
+                <p class="muted-text">Register staff, track working hours &amp; overtime wages, and inspect profiles.</p>
+              </div>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <button type="button" id="openAttendanceModalBtn" class="btn btn-outline">+ Enter Monthly Attendance / OT</button>
+                <button type="button" id="addEmployeeBtn" class="btn btn-primary">+ Register Employee</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <input type="text" id="empFilterSearch" placeholder="Search by Employee ID, name, role, phone..." />
+              <select id="empFilterStatus" aria-label="Filter by employee status">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <button type="button" id="empClearFiltersBtn" class="btn btn-outline btn-sm">Clear</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>EMP ID</th>
+                    <th>NAME &amp; ROLE</th>
+                    <th>CONTACT</th>
+                    <th>BASIC SALARY</th>
+                    <th>TA / OT RATE</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="employeesTableBody">
+                  <tr><td colspan="7" class="empty-cell">Loading employees...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Separate Employee Profile Subview -->
+        <div id="employeeProfileView" hidden>
+          <div class="panel-card toolbar-card">
+            <div class="toolbar-top">
+              <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;">
+                <button type="button" id="backToEmployeesBtn" class="btn btn-outline btn-sm">← Back to Employees</button>
+                <div>
+                  <h3 id="profName">Employee Name</h3>
+                  <p class="muted-text" id="profSub">YE-EMP-001 • Role</p>
+                </div>
+              </div>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <button type="button" id="profAttendanceBtn" class="btn btn-outline btn-sm">+ Log Attendance / OT</button>
+                <button type="button" id="profSlipBtn" class="btn btn-primary btn-sm">📄 Generate Salary Slip</button>
+                <button type="button" id="profEditBtn" class="btn btn-outline btn-sm">✎ Edit Employee</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <div class="panel-card">
+              <h3>Personal &amp; Role Details</h3>
+              <dl class="kv-list" id="profPersonalList"></dl>
+            </div>
+            <div class="panel-card">
+              <h3>Salary &amp; Overtime Terms</h3>
+              <dl class="kv-list" id="profSalaryList"></dl>
+            </div>
+          </div>
+
+          <div class="kpi-grid-3" style="margin:1.25rem 0;">
+            <div class="kpi-card">
+              <div class="kpi-label">ASSIGNED TASKS</div>
+              <div class="kpi-value text-navy" id="profTasksTotal">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">COMPLETED TASKS</div>
+              <div class="kpi-value text-green" id="profTasksCompleted">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">PENDING TASKS</div>
+              <div class="kpi-value text-amber" id="profTasksPending">0</div>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-bottom:1.25rem;">
+            <h3>Assigned Work Tasks</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>TITLE</th><th>DATE</th><th>DEADLINE</th><th>PRIORITY</th><th>STATUS</th></tr>
+                </thead>
+                <tbody id="profTasksBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-bottom:1.25rem;">
+            <h3>Monthly Working Hours &amp; Overtime History</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>PERIOD</th><th>WORKING DAYS</th><th>ACTUAL HRS</th><th>OT HRS</th><th>OT PAY</th><th>TA</th><th>DEDUCTIONS</th></tr>
+                </thead>
+                <tbody id="profAttendanceBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>Salary Slip History</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>SLIP NO</th><th>PERIOD</th><th>BASIC</th><th>TA</th><th>OT PAY</th><th>DEDUCTIONS</th><th>NET SALARY</th><th>ACTIONS</th></tr>
+                </thead>
+                <tbody id="profSlipsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 6. SALARY SLIPS (PDF) ===== -->
+      <section id="sec-salary-slips" class="admin-section" hidden>
+        <div class="panel-card" style="margin-bottom:1.25rem;">
+          <div class="panel-card-head">
+            <div>
+              <h3>Generate Monthly Salary Slip (PDF)</h3>
+              <p class="muted-text" style="font-size:0.83rem;">Calculations automatically pull saved employee pay terms and monthly attendance/overtime records.</p>
+            </div>
+          </div>
+
+          <form id="salarySlipForm" class="slip-gen-grid">
+            <div class="field">
+              <label for="slipEmployee">Employee *</label>
+              <select id="slipEmployee" required>
+                <option value="">— Select Employee —</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="slipMonth">Salary Month *</label>
+              <select id="slipMonth" required></select>
+            </div>
+            <div class="field">
+              <label for="slipYear">Salary Year *</label>
+              <select id="slipYear" required></select>
+            </div>
+            <div class="field">
+              <label for="slipOtherAllow">Other Allowances (₹)</label>
+              <input type="number" id="slipOtherAllow" step="0.01" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="slipDeductions">Deductions (₹)</label>
+              <input type="number" id="slipDeductions" step="0.01" min="0" value="0" />
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn btn-primary btn-block">Generate &amp; Save Salary Slip</button>
+            </div>
+          </form>
+
+          <div id="slipPreviewCalcBox" class="calc-preview-box" hidden></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <h3>Generated Salary Slips</h3>
+            <div class="filter-bar" style="margin:0;">
+              <select id="slipsFilterEmployee" aria-label="Filter slips by employee">
+                <option value="">All Employees</option>
+              </select>
+              <select id="slipsFilterMonth" aria-label="Filter slips by month">
+                <option value="">All Months</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SLIP NO</th>
+                  <th>EMPLOYEE</th>
+                  <th>PERIOD</th>
+                  <th>BASIC</th>
+                  <th>TA</th>
+                  <th>OVERTIME</th>
+                  <th>OTHER</th>
+                  <th>DEDUCTIONS</th>
+                  <th>NET PAYABLE</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="salarySlipsTableBody">
+                <tr><td colspan="10" class="empty-cell">Loading salary slips...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 7. SETTINGS ===== -->
+      <section id="sec-settings" class="admin-section" hidden>
+        <div class="profile-grid">
+          <div class="panel-card">
+            <h3>Company Details (Used on PDF Salary Slips)</h3>
+            <form id="settingsForm" class="stack-form">
+              <div class="field">
+                <label for="setCompanyName">Company Name</label>
+                <input type="text" id="setCompanyName" required />
+              </div>
+              <div class="field">
+                <label for="setOwnerName">Owner / Contact Person</label>
+                <input type="text" id="setOwnerName" required />
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="setPhone1">Primary Phone</label>
+                  <input type="text" id="setPhone1" required />
+                </div>
+                <div class="field">
+                  <label for="setPhone2">Secondary Phone</label>
+                  <input type="text" id="setPhone2" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="setEmail">Business Email</label>
+                <input type="email" id="setEmail" required />
+              </div>
+              <div class="field">
+                <label for="setTagline">Tagline</label>
+                <input type="text" id="setTagline" />
+              </div>
+              <button type="submit" class="btn btn-primary">Save Company Settings</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h3>Admin Security &amp; Password</h3>
+            <form id="changePasswordForm" class="stack-form">
+              <div class="field">
+                <label for="curPassword">Current Password</label>
+                <input type="password" id="curPassword" required />
+              </div>
+              <div class="field">
+                <label for="newPassword">New Password (min 8 chars)</label>
+                <input type="password" id="newPassword" minlength="8" required />
+              </div>
+              <div class="field">
+                <label for="confirmNewPassword">Confirm New Password</label>
+                <input type="password" id="confirmNewPassword" minlength="8" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+
+            <div class="sys-info-box" id="settingsSysInfo"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ======= REUSABLE MODAL CONTAINER ======= -->
+  <div id="modalOverlay" class="modal-overlay" hidden role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-head">
+        <h3 id="modalTitle">Modal</h3>
+        <button type="button" id="modalCloseBtn" class="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

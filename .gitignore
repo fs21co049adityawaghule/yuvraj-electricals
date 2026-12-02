@@ -1,15 +1,9 @@
-# Dependency directories
 node_modules/
-
-# OS files
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
-desktop.ini
-
-# Editor files
-.vscode/
-*.swp
-*.swo
-
-# Vercel local
+*.log
 .vercel/
+data/
