@@ -7,3 +7,5 @@ Thumbs.db
 *.log
 .vercel/
 data/
+
+.vercel

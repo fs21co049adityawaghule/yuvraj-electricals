@@ -914,7 +914,7 @@
           fd.append('enquiryId', res.enquiry.id);
           fd.append('uploadToken', res.uploadToken);
           fd.append('file', fileInput.files[0]);
-          const upRes = await fetch('/api/enquiries/upload', { method: 'POST', credentials: 'same-origin', body: fd });
+          const upRes = await fetch('/api/enquiries-upload', { method: 'POST', credentials: 'same-origin', body: fd });
           if (!upRes.ok) {
             const upErr = await upRes.json().catch(() => ({}));
             throw new Error(upErr.error || 'Enquiry saved, but attachment upload failed.');

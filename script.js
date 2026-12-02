@@ -272,7 +272,7 @@
     function uploadSingleAttachment(file, enquiryId, uploadToken, index, total) {
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/api/enquiries/upload', true);
+        xhr.open('POST', '/api/enquiries-upload', true);
 
         xhr.upload.onprogress = function (e) {
           if (e.lengthComputable && progressFill && progressText) {
