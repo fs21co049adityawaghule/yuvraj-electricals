@@ -44,12 +44,14 @@ async function runTests() {
     assert(html.includes('9920124975') && html.includes('yuvrajshelar45@gmail.com'), `${page} missing contact info`);
   }
 
-  // Check About Us section order: Our Story -> How We Work -> Our Work
+  // Check About Us section order: OUR OFFICE LOCATION -> How We Work -> Our Work
   const aboutHtml = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');
-  const posStory = aboutHtml.indexOf('Our Story');
+  const posLoc = aboutHtml.indexOf('OUR OFFICE LOCATION');
   const posHow = aboutHtml.indexOf('How We Work');
   const posWork = aboutHtml.indexOf('Our Work');
-  assert(posStory > 0 && posHow > posStory && posWork > posHow, 'About Us section order incorrect!');
+  assert(!aboutHtml.includes('Our Story'), 'About Us still contains Our Story!');
+  assert(posLoc > 0 && posHow > posLoc && posWork > posHow, 'About Us section order incorrect!');
+  assert(aboutHtml.includes('Thane%20MIDC%20Road%20No.%2022') && aboutHtml.includes('google.com/maps/dir/'), 'About Us missing office location map or directions link!');
 
   // Check Services page removed Specialization block
   const servicesHtml = fs.readFileSync(path.join(ROOT, 'services.html'), 'utf8');
